@@ -1,0 +1,34 @@
+PMA 合成场景回放说明
+====================
+
+在 MATLAB 命令窗口执行：
+
+cd('C:\Users\huaczeng\Desktop\PMA\PMA_M57PlatForm_V26_13_DVP\Replay')
+out = PMA_replay_run;
+
+脚本初始化所需类型和输入，仿真 8 秒，打印输出变化时刻，并为四个输出
+分别打开曲线窗口。返回值 out 是 Simulink.SimulationOutput，可进一步查看。
+如果直接运行 replay.slx，必须先运行 PMA_replay_setup。
+
+输入是为验证连接构造的合成场景，不是实车记录：函数调用周期 25 ms，
+主车速度 3 m/s，第一目标 ID 和 DRT ID 为 1，目标纵向位置 8 m，
+DRT TTC 为 0.5 s，AEB_State 为 1。3 s 油门从 0 跳至 40%，
+3.025 s 跳至 100%。TTC 等输入是独立给定的，并非由位置和速度计算，
+所以本场景只用于模型链路演示，不代表物理一致的交通场景或产品验证。
+
+故障查询函数由 replay 中的测试替身提供，所有故障组均返回无故障；
+不要将此回放结果用于验证真实故障处理。初始化会写入并覆盖 base
+workspace 中的 replay* 变量，并在缺少相关定义时加载工程类型和标定。
+已有类型及标定被保留；若工作区已有不一致或不完整定义，应先自行检查。
+
+本次验证的输出（时间单位 s）：
+ADDC_MAIWarnTrqCtrlFlg：3.200 由 0 变为 4，3.775 返回 0。
+ActiveSafetyInfo_mai_warning：3.200 由 0 变为 1，3.775 返回 0。
+ActiveSafetyInfo_textinfo_index：3.200 由 0 变为 314，4.775 返回 0。
+PMATgtVisnID：3.200 由 0 变为 1，3.775 返回 0。
+
+PMA 自身存在未匹配 Goto/From、Stateflow 和参数精度等仿真警告，
+回放不屏蔽这些警告。尤其是 PMA_S_sys/From49 的 CA_ThreatInfo
+未匹配；当前 ThreatObjAssessment 的 IsThreatObj 为常量 true，
+所以本回放可以激活，但不能据此证明威胁目标判断或完整逻辑正确。
+本次没有修改 PMA.slx。
